@@ -41,11 +41,7 @@ export class EdgeProvider extends BaseProvider {
     }
 
     const clampedSpeed = Math.min(2.0, Math.max(0.5, Number(speed) || 1.0));
-    const ratePercent = Math.round((clampedSpeed - 1.0) * 100);
-    const rateStr = ratePercent >= 0 ? `+${ratePercent}%` : `${ratePercent}%`;
-
     const clampedPitch = Math.min(35, Math.max(-25, Math.round(Number(pitch) || 0)));
-    const pitchStr = clampedPitch >= 0 ? `+${clampedPitch}Hz` : `${clampedPitch}Hz`;
 
     // Cơ chế retry tối đa 3 lần với backoff thời gian
     const maxRetries = 3;
@@ -54,10 +50,11 @@ export class EdgeProvider extends BaseProvider {
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         const client = new TextToSpeech();
+        // Thư viện @kirillasyamov/text-to-speech nhận speed (number) và pitch (number Hz)
         const buffer = await client.speak(text.trim(), {
           voice: targetVoice,
-          rate: rateStr,
-          pitch: pitchStr,
+          speed: clampedSpeed,
+          pitch: clampedPitch,
         });
 
         if (!buffer || buffer.length === 0) {

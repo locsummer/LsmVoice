@@ -195,9 +195,9 @@ class TtsService {
     const previewText = text && text.trim() ? text.trim() : voice.sampleText;
     const config = this.resolveExecutionConfig(voice, speed, pitch);
 
-    // Cache file nghe thử mặc định theo từng nhân vật -> bấm thử liên tục 16 nhân vật cực nhanh, tránh bị 429
+    // Cache file nghe thử mặc định theo từng nhân vật -> bấm thử liên tục cực nhanh, tránh bị 429
     const safeId = voice.id.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const cachedFileName = `preview_cached_${safeId}_v2.mp3`;
+    const cachedFileName = `preview_cached_${safeId}_v3.mp3`;
     const cachedPath = path.join(database.audioDir, cachedFileName);
 
     if (isDefaultSample && fs.existsSync(cachedPath)) {
