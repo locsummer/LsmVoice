@@ -31,20 +31,21 @@ export class EdgeProvider extends BaseProvider {
       throw new Error('Nội dung văn bản chuyển đổi không được để trống.');
     }
 
-    let targetVoice = voiceId;
+    // Microsoft Edge Neural chỉ hỗ trợ 2 giọng gốc tiếng Việt chính thức: HoaiMyNeural & NamMinhNeural
+    let targetVoice = voiceId || 'vi-VN-HoaiMyNeural';
     if (targetVoice.startsWith('azure-')) {
       targetVoice = targetVoice.replace('azure-', '');
     }
-    const voiceExists = this.getVoices().some((v) => v.id === targetVoice || v.id === voiceId);
-    if (!voiceExists && !targetVoice.startsWith('vi-VN-')) {
+    if (targetVoice !== 'vi-VN-HoaiMyNeural' && targetVoice !== 'vi-VN-NamMinhNeural') {
       targetVoice = 'vi-VN-HoaiMyNeural';
     }
 
-    const ratePercent = Math.round((speed - 1.0) * 100);
+    const clampedSpeed = Math.min(2.0, Math.max(0.5, Number(speed) || 1.0));
+    const ratePercent = Math.round((clampedSpeed - 1.0) * 100);
     const rateStr = ratePercent >= 0 ? `+${ratePercent}%` : `${ratePercent}%`;
 
-    const pitchHz = Math.round(pitch);
-    const pitchStr = pitchHz >= 0 ? `+${pitchHz}Hz` : `${pitchHz}Hz`;
+    const clampedPitch = Math.min(35, Math.max(-25, Math.round(Number(pitch) || 0)));
+    const pitchStr = clampedPitch >= 0 ? `+${clampedPitch}Hz` : `${clampedPitch}Hz`;
 
     // Cơ chế retry tối đa 3 lần với backoff thời gian
     const maxRetries = 3;

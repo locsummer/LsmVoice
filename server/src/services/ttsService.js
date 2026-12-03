@@ -1,9 +1,9 @@
 import { PROVIDERS, VIETNAMESE_VOICES } from '../config/constants.js';
 import EdgeProvider from './providers/edgeProvider.js';
+import GoogleProvider from './providers/googleProvider.js';
 import AzureProvider from './providers/azureProvider.js';
 import FptProvider from './providers/fptProvider.js';
 import ViettelProvider from './providers/viettelProvider.js';
-import DemoProvider from './providers/demoProvider.js';
 import path from 'path';
 import fs from 'fs';
 import { v4 as uuidv4 } from 'uuid';
@@ -13,10 +13,10 @@ class TtsService {
   constructor() {
     this.providers = {
       [PROVIDERS.EDGE]: new EdgeProvider(),
+      [PROVIDERS.GOOGLE]: new GoogleProvider(),
       [PROVIDERS.AZURE]: new AzureProvider(),
       [PROVIDERS.FPT]: new FptProvider(),
       [PROVIDERS.VIETTEL]: new ViettelProvider(),
-      [PROVIDERS.DEMO]: new DemoProvider(),
     };
     this.defaultProvider = process.env.DEFAULT_TTS_PROVIDER || PROVIDERS.EDGE;
   }
@@ -75,52 +75,115 @@ class TtsService {
   }
 
   /**
-   * Xác định provider thực tế và tham số tối ưu (Smart Fallback)
-   * Nếu provider được yêu cầu (FPT, Viettel, Azure) chưa có API key,
-   * tự động chuyển sang giọng Neural tiếng Việt tương ứng để đảm bảo KHÔNG BAO GIỜ BÁO LỖI.
+   * Xác định provider thực tế và hồ sơ âm sắc riêng cho từng nhân vật.
+   * - Nếu có API key chính thức (FPT, Viettel, Azure) -> dùng trực tiếp provider đó.
+   * - Nếu chưa có API key (hoặc là giọng Edge/Google) -> dùng voiceProfile riêng biệt
+   *   với sự kết hợp giữa Edge Neural (Hoài My / Nam Minh + basePitch/baseRate riêng)
+   *   và Google Vietnamese TTS để MỌI nhân vật đều đọc tiếng Việt THẬT và có màu giọng riêng.
    */
   resolveExecutionConfig(voice, requestedSpeed = 1.0, requestedPitch = 0.0) {
-    let effectiveProvider = this.getProvider(voice.provider);
-    let effectiveVoiceId = voice.id;
-    let effectiveSpeed = requestedSpeed;
-    let effectivePitch = requestedPitch;
-    let isFallback = false;
+    const hasFptKey = Boolean(process.env.FPT_AI_API_KEY);
+    const hasViettelKey = Boolean(process.env.VIETTEL_AI_TOKEN);
+    const hasAzureKey = Boolean(process.env.AZURE_SPEECH_KEY && process.env.AZURE_SPEECH_REGION);
 
-    // Kiểm tra xem provider có khóa API chưa
-    if (voice.provider === PROVIDERS.FPT && !process.env.FPT_AI_API_KEY) {
-      isFallback = true;
-    } else if (voice.provider === PROVIDERS.VIETTEL && !process.env.VIETTEL_AI_TOKEN) {
-      isFallback = true;
-    } else if (voice.provider === PROVIDERS.AZURE && !process.env.AZURE_SPEECH_KEY) {
-      isFallback = true;
+    if (voice.provider === PROVIDERS.FPT && hasFptKey) {
+      return {
+        provider: this.providers[PROVIDERS.FPT],
+        voiceId: voice.id,
+        speed: requestedSpeed,
+        pitch: requestedPitch,
+        isFallback: false,
+      };
     }
 
-    // Nếu cần fallback, sử dụng giọng đọc Neural Edge với tinh chỉnh theo giới tính & vùng miền
-    if (isFallback) {
-      effectiveProvider = this.providers[PROVIDERS.EDGE];
-      if (voice.gender === 'male') {
-        effectiveVoiceId = 'vi-VN-NamMinhNeural';
-        // Tùy biến nhẹ cao độ để phân biệt các chất giọng nam khác nhau
-        if (voice.id === 'giahuy') effectivePitch += 2; // Giọng miền Trung cao hơn chút
-        if (voice.id === 'h-vi-2') effectivePitch -= 2; // Giọng Tuấn Anh trầm hơn
-      } else {
-        effectiveVoiceId = 'vi-VN-HoaiMyNeural';
-        if (voice.id === 'myan' || voice.id === 'linhsan') effectivePitch += 3; // Nữ miền Nam thanh thoát
-        if (voice.id === 'h-vi-5') effectivePitch += 1; // Nữ miền Trung
-      }
+    if (voice.provider === PROVIDERS.VIETTEL && hasViettelKey) {
+      return {
+        provider: this.providers[PROVIDERS.VIETTEL],
+        voiceId: voice.id,
+        speed: requestedSpeed,
+        pitch: requestedPitch,
+        isFallback: false,
+      };
+    }
+
+    if (voice.provider === PROVIDERS.AZURE && hasAzureKey) {
+      return {
+        provider: this.providers[PROVIDERS.AZURE],
+        voiceId: voice.id,
+        speed: requestedSpeed,
+        pitch: requestedPitch,
+        isFallback: false,
+      };
+    }
+
+    // Sử dụng hồ sơ giọng nói riêng của từng nhân vật (Edge Neural / Google TTS thật)
+    const profile = voice.voiceProfile || {
+      engine: 'edge',
+      baseVoice: voice.gender === 'male' ? 'vi-VN-NamMinhNeural' : 'vi-VN-HoaiMyNeural',
+      basePitch: 0,
+      baseRate: 1.0,
+    };
+
+    const effectiveSpeed = Math.min(2.0, Math.max(0.5, (Number(requestedSpeed) || 1.0) * (profile.baseRate || 1.0)));
+    const effectivePitch = (Number(requestedPitch) || 0) + (profile.basePitch || 0);
+
+    if (profile.engine === 'google') {
+      return {
+        provider: this.providers[PROVIDERS.GOOGLE],
+        voiceId: profile.baseVoice,
+        speed: effectiveSpeed,
+        pitch: effectivePitch,
+        isFallback: voice.provider !== PROVIDERS.EDGE && voice.provider !== PROVIDERS.GOOGLE,
+      };
     }
 
     return {
-      provider: effectiveProvider,
-      voiceId: effectiveVoiceId,
+      provider: this.providers[PROVIDERS.EDGE],
+      voiceId: profile.baseVoice,
       speed: effectiveSpeed,
       pitch: effectivePitch,
-      isFallback,
+      isFallback: voice.provider !== PROVIDERS.EDGE,
     };
   }
 
   /**
-   * Tạo âm thanh nghe thử (preview) cho một giọng đọc - đảm bảo hoạt động 100%
+   * Tổng hợp âm thanh với chuỗi fallback giọng nói tiếng Việt THẬT 100%
+   * (Edge Neural <-> Google Vietnamese TTS), TUYỆT ĐỐI không bao giờ phát tiếng sóng sin giả!
+   */
+  async synthesizeWithRealVoiceFallback({ text, config, outputPath }) {
+    try {
+      return await config.provider.synthesize({
+        text,
+        voiceId: config.voiceId,
+        speed: config.speed,
+        pitch: config.pitch,
+        outputFile: outputPath,
+      });
+    } catch (primaryErr) {
+      console.warn(`[TtsService] Provider ${config.provider.name} lỗi (${primaryErr.message}), chuyển sang giọng tiếng Việt thật dự phòng...`);
+
+      // Nếu Edge/FPT/Viettel/Azure lỗi (ví dụ 429) -> fallback sang Google TTS tiếng Việt THẬT
+      if (config.provider.name !== PROVIDERS.GOOGLE) {
+        return await this.providers[PROVIDERS.GOOGLE].synthesize({
+          text,
+          speed: config.speed,
+          outputFile: outputPath,
+        });
+      }
+
+      // Nếu Google TTS lỗi -> fallback sang Edge Neural tiếng Việt THẬT
+      return await this.providers[PROVIDERS.EDGE].synthesize({
+        text,
+        voiceId: config.voiceId || 'vi-VN-HoaiMyNeural',
+        speed: config.speed,
+        pitch: config.pitch,
+        outputFile: outputPath,
+      });
+    }
+  }
+
+  /**
+   * Tạo âm thanh nghe thử (preview) cho một giọng đọc - có cache mẫu mặc định để phát tức thì
    */
   async createPreview({ voiceId, text, speed = 1.0, pitch = 0.0 }) {
     const voice = this.findVoiceById(voiceId);
@@ -128,32 +191,46 @@ class TtsService {
       throw new Error(`Không tìm thấy giọng đọc với ID: ${voiceId}`);
     }
 
+    const isDefaultSample = (!text || !text.trim()) && Number(speed) === 1.0 && Number(pitch) === 0.0;
     const previewText = text && text.trim() ? text.trim() : voice.sampleText;
     const config = this.resolveExecutionConfig(voice, speed, pitch);
 
-    const fileName = `preview_${voice.provider}_${voice.id.replace(/[^a-zA-Z0-9_-]/g, '_')}_${uuidv4().substring(0, 8)}.mp3`;
+    // Cache file nghe thử mặc định theo từng nhân vật -> bấm thử liên tục 16 nhân vật cực nhanh, tránh bị 429
+    const safeId = voice.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const cachedFileName = `preview_cached_${safeId}_v2.mp3`;
+    const cachedPath = path.join(database.audioDir, cachedFileName);
+
+    if (isDefaultSample && fs.existsSync(cachedPath)) {
+      const stat = fs.statSync(cachedPath);
+      if (stat.size > 1000) {
+        return {
+          audioUrl: `/audio/${cachedFileName}`,
+          fileName: cachedFileName,
+          duration: Math.max(1, Math.round((stat.size / 5000) * 10) / 10),
+          format: 'mp3',
+          isFallback: config.isFallback,
+          cached: true,
+          voice: {
+            id: voice.id,
+            name: voice.name,
+            gender: voice.gender,
+            region: voice.region,
+            provider: voice.provider,
+          },
+        };
+      }
+    }
+
+    const fileName = isDefaultSample
+      ? cachedFileName
+      : `preview_${voice.provider}_${safeId}_${uuidv4().substring(0, 8)}.mp3`;
     const outputPath = path.join(database.audioDir, fileName);
 
-    let result = null;
-    try {
-      result = await config.provider.synthesize({
-        text: previewText,
-        voiceId: config.voiceId,
-        speed: config.speed,
-        pitch: config.pitch,
-        outputFile: outputPath,
-      });
-    } catch (primaryErr) {
-      console.warn(`[TtsService Preview] Provider ${config.provider.name} lỗi (${primaryErr.message}), chuyển sang Demo Fallback an toàn...`);
-      // Fallback an toàn tuyệt đối sang DemoProvider nếu cả Edge gặp sự cố mạng tạm thời
-      const demoResult = await this.providers[PROVIDERS.DEMO].synthesize({
-        text: previewText,
-        speed,
-        pitch,
-        outputFile: outputPath.replace(/\.mp3$/, '.wav'),
-      });
-      result = demoResult;
-    }
+    const result = await this.synthesizeWithRealVoiceFallback({
+      text: previewText,
+      config,
+      outputPath,
+    });
 
     return {
       audioUrl: `/audio/${path.basename(result.audioPath)}`,
@@ -172,7 +249,7 @@ class TtsService {
   }
 
   /**
-   * Tổng hợp một đoạn âm thanh (chunk) cụ thể - đảm bảo xử lý mượt mà
+   * Tổng hợp một đoạn âm thanh (chunk) cụ thể - đảm bảo 100% giọng đọc tiếng Việt thật
    */
   async synthesizeChunk({ chunkText, voiceId, speed = 1.0, pitch = 0.0, jobId, chunkIndex }) {
     const voice = this.findVoiceById(voiceId);
@@ -184,36 +261,17 @@ class TtsService {
     const fileName = `job_${jobId}_chunk_${chunkIndex}_${uuidv4().substring(0, 8)}.mp3`;
     const outputPath = path.join(database.audioDir, fileName);
 
-    let result = null;
-    try {
-      result = await config.provider.synthesize({
-        text: chunkText,
-        voiceId: config.voiceId,
-        speed: config.speed,
-        pitch: config.pitch,
-        outputFile: outputPath,
-      });
-    } catch (primaryErr) {
-      console.warn(`[TtsService Job] Chunk ${chunkIndex} lỗi trên ${config.provider.name}: ${primaryErr.message}. Kích hoạt fallback an toàn...`);
-      const fallbackExt = 'wav';
-      const fallbackPath = outputPath.replace(/\.mp3$/, `.${fallbackExt}`);
-      result = await this.providers[PROVIDERS.DEMO].synthesize({
-        text: chunkText,
-        speed,
-        outputFile: fallbackPath,
-      });
-    }
+    const result = await this.synthesizeWithRealVoiceFallback({
+      text: chunkText,
+      config,
+      outputPath,
+    });
 
     return {
-      audioPath: result.audioPath,
-      audioUrl: `/audio/${path.basename(result.audioPath)}`,
-      fileName: path.basename(result.audioPath),
-      duration: result.duration,
-      format: result.format,
-      sizeBytes: result.sizeBytes,
+      ...result,
+      isFallback: config.isFallback,
     };
   }
 }
 
-export const ttsService = new TtsService();
-export default ttsService;
+export default new TtsService();

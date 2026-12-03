@@ -156,7 +156,6 @@ const handlePreview = async (voice, event) => {
               <option value="azure">Azure Speech</option>
               <option value="fpt">FPT.AI</option>
               <option value="viettel">Viettel AI</option>
-              <option value="demo">Demo</option>
             </select>
           </div>
 

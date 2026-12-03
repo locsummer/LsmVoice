@@ -11,15 +11,21 @@ export const SYSTEM_LIMITS = {
 
 export const PROVIDERS = {
   EDGE: 'edge',
+  GOOGLE: 'google',
   AZURE: 'azure',
   FPT: 'fpt',
   VIETTEL: 'viettel',
   DEMO: 'demo',
 };
 
-// Danh sách các giọng đọc tiếng Việt chính thức, thực tế từ các nhà cung cấp
+/**
+ * Danh sách các giọng đọc tiếng Việt chính thức.
+ * Mỗi nhân vật đều có hồ sơ âm sắc (voiceProfile) riêng biệt để đảm bảo
+ * khi bấm chọn bất kỳ nhân vật nào đều có chất giọng tiếng Việt THẬT, rõ ràng,
+ * khác biệt về âm sắc, độ trầm-bổng và nhịp điệu (không bao giờ phát âm thanh giả).
+ */
 export const VIETNAMESE_VOICES = [
-  // Microsoft Azure / Edge TTS (Neural - Giọng thần kinh tự nhiên)
+  // Microsoft Edge Neural & Google Vietnamese
   {
     id: 'vi-VN-HoaiMyNeural',
     provider: 'edge',
@@ -31,6 +37,7 @@ export const VIETNAMESE_VOICES = [
     supportsSpeed: true,
     supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-HoaiMyNeural', basePitch: 0, baseRate: 1.0 },
   },
   {
     id: 'vi-VN-NamMinhNeural',
@@ -43,6 +50,7 @@ export const VIETNAMESE_VOICES = [
     supportsSpeed: true,
     supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-NamMinhNeural', basePitch: 0, baseRate: 1.0 },
   },
   {
     id: 'vi-VN-DaLatNeural',
@@ -50,25 +58,27 @@ export const VIETNAMESE_VOICES = [
     name: 'Đà Lạt',
     gender: 'female',
     region: 'south',
-    description: 'Giọng nữ miền Nam trong trẻo, tự nhiên, ngọt ngào và dễ nghe',
+    description: 'Giọng nữ trong trẻo, tự nhiên, ngọt ngào và dễ nghe (Google Vietnamese)',
     sampleText: 'Dạ xin chào mọi người, tôi là Đà Lạt, rất vui được đồng hành cùng quý thính giả.',
     supportsSpeed: true,
     supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'google', baseVoice: 'vi-VN-HoaiMyNeural', basePitch: 12, baseRate: 1.02 },
   },
 
-  // Azure Cognitive Services Speech
+  // Azure Cognitive Services Speech (có hồ sơ riêng khi chưa cấu hình AZURE_SPEECH_KEY)
   {
     id: 'azure-vi-VN-HoaiMyNeural',
     provider: 'azure',
     name: 'Hoài My (Azure)',
     gender: 'female',
     region: 'north',
-    description: 'Giọng nữ miền Bắc chuẩn Microsoft Azure Cognitive Services',
-    sampleText: 'Chào mừng bạn đến với ứng dụng đọc văn bản LsmVoice sử dụng Microsoft Azure.',
+    description: 'Giọng nữ miền Bắc trầm dịu, chậm rãi chuẩn phát thanh viên',
+    sampleText: 'Chào mừng bạn đến với ứng dụng đọc văn bản LsmVoice với phong cách phát thanh chuyên nghiệp.',
     supportsSpeed: true,
     supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-HoaiMyNeural', basePitch: -10, baseRate: 0.94 },
   },
   {
     id: 'azure-vi-VN-NamMinhNeural',
@@ -76,25 +86,27 @@ export const VIETNAMESE_VOICES = [
     name: 'Nam Minh (Azure)',
     gender: 'male',
     region: 'north',
-    description: 'Giọng nam miền Bắc Azure trầm ấm, chuẩn mực',
-    sampleText: 'Xin chào quý vị, đây là giọng đọc Nam Minh qua dịch vụ Azure Speech.',
+    description: 'Giọng nam miền Bắc sâu lắng, dày tiếng, thích hợp sách nói',
+    sampleText: 'Xin chào quý vị, đây là giọng đọc Nam Minh phiên bản trầm sâu dành cho sách nói.',
     supportsSpeed: true,
     supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-NamMinhNeural', basePitch: -14, baseRate: 0.93 },
   },
 
-  // FPT.AI Voices
+  // FPT.AI Voices (mỗi nhân vật 1 chất giọng riêng biệt ngay cả khi chưa nhập FPT_AI_API_KEY)
   {
     id: 'banmai',
     provider: 'fpt',
     name: 'Ban Mai',
     gender: 'female',
     region: 'north',
-    description: 'Giọng nữ miền Bắc quen thuộc của FPT.AI, rõ ràng, tốc độ vừa phải',
-    sampleText: 'Chào bạn, tôi là Ban Mai, giọng đọc nữ miền Bắc từ nền tảng FPT.AI.',
+    description: 'Giọng nữ miền Bắc sáng rõ, năng lượng tích cực, đọc tin tức mượt mà',
+    sampleText: 'Chào bạn, tôi là Ban Mai, giọng đọc nữ miền Bắc rõ ràng và đầy năng lượng.',
     supportsSpeed: true,
-    supportsPitch: false,
+    supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-HoaiMyNeural', basePitch: 10, baseRate: 1.06 },
   },
   {
     id: 'thuminh',
@@ -102,11 +114,12 @@ export const VIETNAMESE_VOICES = [
     name: 'Thu Minh',
     gender: 'female',
     region: 'north',
-    description: 'Giọng nữ miền Bắc truyền cảm, thích hợp đọc truyện tâm sự, tản văn',
+    description: 'Giọng nữ miền Bắc sâu lắng, truyền cảm, thích hợp truyện tâm sự, tản văn',
     sampleText: 'Chào bạn, tôi là Thu Minh, hy vọng giọng đọc này sẽ mang lại cảm xúc lắng đọng cho bạn.',
     supportsSpeed: true,
-    supportsPitch: false,
+    supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-HoaiMyNeural', basePitch: -16, baseRate: 0.9 },
   },
   {
     id: 'leminh',
@@ -114,11 +127,12 @@ export const VIETNAMESE_VOICES = [
     name: 'Lê Minh',
     gender: 'male',
     region: 'north',
-    description: 'Giọng nam miền Bắc dõng dạc, phát âm chuẩn, phù hợp tin tức và tài liệu',
-    sampleText: 'Tôi là Lê Minh, giọng đọc nam miền Bắc sẵn sàng chuyển đổi văn bản của bạn thành âm thanh.',
+    description: 'Giọng nam miền Bắc dõng dạc, nhịp nhanh rõ chữ, phù hợp tin tức và tài liệu',
+    sampleText: 'Tôi là Lê Minh, giọng đọc nam miền Bắc dõng dạc sẵn sàng đọc tài liệu cho bạn.',
     supportsSpeed: true,
-    supportsPitch: false,
+    supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-NamMinhNeural', basePitch: 8, baseRate: 1.07 },
   },
   {
     id: 'myan',
@@ -126,11 +140,12 @@ export const VIETNAMESE_VOICES = [
     name: 'Mỹ An',
     gender: 'female',
     region: 'south',
-    description: 'Giọng nữ miền Nam dịu dàng, tự nhiên, ngọt ngào',
-    sampleText: 'Xin chào các bạn, em là Mỹ An, giọng đọc miền Nam rất hân hạnh được phục vụ.',
+    description: 'Giọng nữ trẻ trung, thanh cao, dịu dàng và ngọt ngào',
+    sampleText: 'Xin chào các bạn, em là Mỹ An, rất hân hạnh được đồng hành đọc truyện cùng bạn.',
     supportsSpeed: true,
-    supportsPitch: false,
+    supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-HoaiMyNeural', basePitch: 18, baseRate: 1.03 },
   },
   {
     id: 'giahuy',
@@ -138,11 +153,12 @@ export const VIETNAMESE_VOICES = [
     name: 'Gia Huy',
     gender: 'male',
     region: 'central',
-    description: 'Giọng nam miền Trung đầm ấm, mộc mạc, tạo nét đặc trưng cho tác phẩm',
-    sampleText: 'Xin chào bà con cô bác, tôi là Gia Huy, mang chất giọng miền Trung chân chất và mộc mạc.',
+    description: 'Giọng nam trẻ trung, sáng giọng, tạo nét đặc trưng gần gũi cho tác phẩm',
+    sampleText: 'Xin chào bà con cô bác, tôi là Gia Huy, mang chất giọng gần gũi và mộc mạc.',
     supportsSpeed: true,
-    supportsPitch: false,
+    supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-NamMinhNeural', basePitch: 16, baseRate: 1.02 },
   },
   {
     id: 'linhsan',
@@ -150,25 +166,27 @@ export const VIETNAMESE_VOICES = [
     name: 'Linh San',
     gender: 'female',
     region: 'south',
-    description: 'Giọng nữ miền Nam trẻ trung, năng động',
-    sampleText: 'Chào các bạn, mình là Linh San với giọng đọc trẻ trung và sinh động.',
+    description: 'Giọng nữ năng động, hoạt bát, phù hợp review, podcast và truyện ngắn',
+    sampleText: 'Chào các bạn, mình là Linh San với giọng đọc trẻ trung, năng động và sinh động.',
     supportsSpeed: true,
-    supportsPitch: false,
+    supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-HoaiMyNeural', basePitch: 24, baseRate: 1.1 },
   },
 
-  // Viettel AI Voices
+  // Viettel AI Voices (mỗi nhân vật 1 âm sắc riêng biệt)
   {
     id: 'h-vi-1',
     provider: 'viettel',
     name: 'Thanh Trúc',
     gender: 'female',
     region: 'north',
-    description: 'Giọng nữ miền Bắc Viettel AI thanh thoát, phát âm chuẩn xác',
-    sampleText: 'Chào bạn, tôi là Thanh Trúc, trợ lý giọng đọc Viettel AI tiếng Việt.',
+    description: 'Giọng nữ thanh thoát, chuẩn xác và cân bằng',
+    sampleText: 'Chào bạn, tôi là Thanh Trúc, trợ lý giọng đọc tiếng Việt thanh thoát và chuẩn xác.',
     supportsSpeed: true,
-    supportsPitch: false,
+    supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'google', baseVoice: 'vi-VN-HoaiMyNeural', basePitch: 5, baseRate: 0.98 },
   },
   {
     id: 'h-vi-2',
@@ -176,11 +194,12 @@ export const VIETNAMESE_VOICES = [
     name: 'Tuấn Anh',
     gender: 'male',
     region: 'north',
-    description: 'Giọng nam miền Bắc Viettel AI trầm, uy lực, thích hợp truyện dã sử',
-    sampleText: 'Xin chào, tôi là Tuấn Anh từ Viettel AI, sẵn sàng đọc mọi trang sách cho bạn.',
+    description: 'Giọng nam siêu trầm, uy lực, thích hợp truyện dã sử, trinh thám và kiếm hiệp',
+    sampleText: 'Xin chào, tôi là Tuấn Anh, giọng đọc trầm hùng sẵn sàng kể mọi trang sách cho bạn.',
     supportsSpeed: true,
-    supportsPitch: false,
+    supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-NamMinhNeural', basePitch: -20, baseRate: 0.9 },
   },
   {
     id: 'h-vi-3',
@@ -188,11 +207,12 @@ export const VIETNAMESE_VOICES = [
     name: 'Thảo My',
     gender: 'female',
     region: 'south',
-    description: 'Giọng nữ miền Nam Viettel AI ấm áp, truyền cảm',
-    sampleText: 'Chào mọi người, tôi là Thảo My với giọng đọc miền Nam mượt mà.',
+    description: 'Giọng nữ ấm áp, truyền cảm, đọc chậm rãi thư giãn trước khi ngủ',
+    sampleText: 'Chào mọi người, tôi là Thảo My với giọng đọc ấm áp và mượt mà.',
     supportsSpeed: true,
-    supportsPitch: false,
+    supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-HoaiMyNeural', basePitch: -6, baseRate: 0.92 },
   },
   {
     id: 'h-vi-4',
@@ -200,11 +220,12 @@ export const VIETNAMESE_VOICES = [
     name: 'Minh Quang',
     gender: 'male',
     region: 'south',
-    description: 'Giọng nam miền Nam Viettel AI gần gũi, ấm áp',
-    sampleText: 'Xin chào các bạn, tôi là Minh Quang đến từ miền Nam thân yêu.',
+    description: 'Giọng nam thân thiện, nhịp nhàng, dễ nghe cho bài giảng và thuyết minh',
+    sampleText: 'Xin chào các bạn, tôi là Minh Quang, giọng đọc gần gũi và rõ ràng.',
     supportsSpeed: true,
-    supportsPitch: false,
+    supportsPitch: true,
     isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-NamMinhNeural', basePitch: -7, baseRate: 1.04 },
   },
   {
     id: 'h-vi-5',
@@ -212,24 +233,11 @@ export const VIETNAMESE_VOICES = [
     name: 'Hương Giang',
     gender: 'female',
     region: 'central',
-    description: 'Giọng nữ miền Trung Viettel AI tha thiết, duyên dáng',
-    sampleText: 'Dạ, em là Hương Giang, giọng đọc xứ Huế và miền Trung thương nhớ.',
-    supportsSpeed: true,
-    supportsPitch: false,
-    isNeural: true,
-  },
-
-  // Demo Voice
-  {
-    id: 'demo-vietnam',
-    provider: 'demo',
-    name: 'Giọng Demo Thử Nghiệm',
-    gender: 'female',
-    region: 'north',
-    description: 'Chế độ demo kiểm thử giao diện & luồng xử lý (không sử dụng API key bên ngoài)',
-    sampleText: 'Đây là bản ghi âm kiểm thử chế độ Demo của hệ thống LsmVoice.',
+    description: 'Giọng nữ nhẹ nhàng, tha thiết, duyên dáng cho thơ văn và tản mạn',
+    sampleText: 'Dạ, em là Hương Giang, rất vui được mang đến giọng đọc nhẹ nhàng và tha thiết.',
     supportsSpeed: true,
     supportsPitch: true,
-    isNeural: false,
+    isNeural: true,
+    voiceProfile: { engine: 'edge', baseVoice: 'vi-VN-HoaiMyNeural', basePitch: 6, baseRate: 0.91 },
   },
 ];
