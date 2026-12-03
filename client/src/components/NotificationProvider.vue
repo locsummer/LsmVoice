@@ -21,57 +21,7 @@ const getBorderColor = (type) => {
 </script>
 
 <template>
-  <div class="notification-container" aria-live="polite">
-    <TransitionGroup name="toast">
-      <div
-        v-for="item in notificationStore.notifications"
-        :key="item.id"
-        class="toast-card"
-        :role="item.type === 'danger' || item.type === 'error' ? 'alert' : 'status'"
-      >
-        <div class="d-flex align-items-start gap-3">
-          <!-- Status Indicator Dot/Icon -->
-          <div
-            class="status-indicator-box flex-shrink-0 mt-0.5"
-            :style="{ backgroundColor: getBorderColor(item.type) }"
-          >
-            <i
-              class="bi text-white"
-              :class="{
-                'bi-check': item.type === 'success',
-                'bi-exclamation': item.type === 'danger' || item.type === 'error',
-                'bi-exclamation-triangle': item.type === 'warning',
-                'bi-info': item.type === 'info',
-              }"
-              style="font-size: 13px;"
-            ></i>
-          </div>
-
-          <!-- Content: Title & Message -->
-          <div class="flex-grow-1">
-            <div v-if="item.title" class="toast-title">
-              {{ item.title }}
-            </div>
-            <div class="toast-message">
-              {{ item.message }}
-            </div>
-          </div>
-
-          <!-- Close button -->
-          <button
-            type="button"
-            class="toast-close-btn flex-shrink-0"
-            @click="notificationStore.remove(item.id)"
-            title="Đóng thông báo"
-          >
-            <i class="bi bi-x fs-6"></i>
-          </button>
-        </div>
-      </div>
-    </TransitionGroup>
-  </div>
-
-  <!-- Global UI8 Confirmation Modal -->
+  <!-- Đã tắt toàn bộ toast/modal thông báo theo yêu cầu, chỉ giữ hộp thoại xác nhận thao tác nguy hiểm -->
   <ConfirmModal
     :show="notificationStore.confirmState.isOpen"
     :title="notificationStore.confirmState.title"

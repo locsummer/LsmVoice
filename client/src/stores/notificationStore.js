@@ -13,25 +13,9 @@ export const useNotificationStore = defineStore('notification', () => {
     resolve: null,
   });
 
-  const add = ({ type = 'info', title = '', message = '', duration = 4000 }) => {
-    const id = Date.now() + Math.random().toString(36).substring(2, 7);
-    const item = {
-      id,
-      type, // 'success' | 'danger' | 'error' | 'warning' | 'info'
-      title,
-      message,
-      duration,
-    };
-
-    notifications.value.push(item);
-
-    if (duration > 0) {
-      setTimeout(() => {
-        remove(id);
-      }, duration);
-    }
-
-    return id;
+  // Đã tắt toàn bộ popup/toast thông báo theo yêu cầu
+  const add = () => {
+    return null;
   };
 
   const remove = (id) => {

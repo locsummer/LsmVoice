@@ -348,14 +348,15 @@ export const initDatabase = async () => {
       )
     `);
 
-    // Khởi tạo tài khoản Quản trị viên (ADMIN) đầu tiên nếu chưa có
-    const adminExists = await dbGet(`SELECT id FROM users WHERE role = 'admin' LIMIT 1`);
+    // Khởi tạo hoặc đồng bộ tài khoản Quản trị viên (ADMIN) mặc định
+    const adminUsername = (process.env.ADMIN_USERNAME || 'admin').toLowerCase().trim();
+    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@lsmvoice.vn').toLowerCase().trim();
+    const adminPassword = process.env.ADMIN_PASSWORD || '123456';
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(adminPassword, salt);
+
+    const adminExists = await dbGet(`SELECT id, username FROM users WHERE role = 'admin' LIMIT 1`);
     if (!adminExists) {
-      const adminUsername = (process.env.ADMIN_USERNAME || 'admin').toLowerCase().trim();
-      const adminEmail = (process.env.ADMIN_EMAIL || 'admin@lsmvoice.vn').toLowerCase().trim();
-      const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@LsmVoice2026!';
-      const salt = await bcrypt.genSalt(10);
-      const passwordHash = await bcrypt.hash(adminPassword, salt);
       const adminId = 'admin_root_' + uuidv4().substring(0, 8);
 
       await dbRun(
@@ -375,6 +376,14 @@ export const initDatabase = async () => {
         ]
       );
       console.log(`✓ Khởi tạo tài khoản Quản trị viên (ADMIN) đầu tiên thành công: ${adminUsername}`);
+    } else {
+      await dbRun(
+        `UPDATE users
+         SET username = ?, password_hash = ?, status = 'active', is_email_verified = 1, updated_at = CURRENT_TIMESTAMP
+         WHERE id = ?`,
+        [adminUsername, passwordHash, adminExists.id]
+      );
+      console.log(`✓ Đồng bộ tài khoản Quản trị viên (ADMIN) mặc định: ${adminUsername}`);
     }
 
     console.log('✓ Khởi tạo toàn bộ bảng cơ sở dữ liệu thành công');

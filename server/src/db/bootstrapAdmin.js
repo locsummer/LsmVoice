@@ -8,7 +8,7 @@ async function bootstrap() {
 
   const username = (process.argv[2] || process.env.ADMIN_USERNAME || 'admin').toLowerCase().trim();
   const email = (process.argv[3] || process.env.ADMIN_EMAIL || 'admin@lsmvoice.vn').toLowerCase().trim();
-  const password = process.argv[4] || process.env.ADMIN_PASSWORD || 'Admin@LsmVoice2026!';
+  const password = process.argv[4] || process.env.ADMIN_PASSWORD || '123456';
 
   console.log(`[BOOTSTRAP] Khởi tạo / cập nhật tài khoản Quản trị viên: ${username} (${email})...`);
 
