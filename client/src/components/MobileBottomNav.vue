@@ -71,7 +71,6 @@ const navItems = computed(() => {
             class="bi"
             :class="item.activeMatch(route.path) ? item.activeIcon : item.icon"
           ></i>
-          <span v-if="item.activeMatch(route.path)" class="tab-active-dot"></span>
         </div>
         <span class="tab-label">{{ item.label }}</span>
       </router-link>
@@ -88,8 +87,8 @@ const navItems = computed(() => {
   z-index: 1040;
   background: var(--surface);
   border-top: 1px solid var(--border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   padding-bottom: max(6px, env(safe-area-inset-bottom, 6px));
   box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
   user-select: none;
@@ -97,16 +96,16 @@ const navItems = computed(() => {
 }
 
 [data-bs-theme="dark"] .mobile-bottom-nav {
-  background: rgba(29, 33, 48, 0.92);
-  border-top-color: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.35);
+  background: rgba(17, 20, 33, 0.95);
+  border-top-color: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45);
 }
 
 .bottom-nav-container {
   display: flex;
   align-items: center;
   justify-content: space-around;
-  height: 56px;
+  height: 58px;
   max-width: 600px;
   margin: 0 auto;
   padding: 0 4px;
@@ -121,11 +120,12 @@ const navItems = computed(() => {
   text-decoration: none;
   color: var(--text-muted);
   padding: 6px 0;
-  gap: 3px;
+  gap: 4px;
   border-radius: 12px;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   -webkit-tap-highlight-color: transparent;
   position: relative;
+  overflow: visible;
 }
 
 .bottom-nav-tab:active {
@@ -140,8 +140,9 @@ const navItems = computed(() => {
   justify-content: center;
   font-size: 19px;
   line-height: 1;
-  height: 22px;
-  transition: transform 0.2s ease;
+  height: 24px;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  z-index: 1;
 }
 
 .tab-label {
@@ -150,41 +151,58 @@ const navItems = computed(() => {
   line-height: 1.1;
   letter-spacing: -0.1px;
   transition: color 0.15s ease, font-weight 0.15s ease;
+  z-index: 1;
 }
 
-/* Active State */
+/* Active State with Neon Radial Glow (matching reference) */
 .bottom-nav-tab.is-active {
-  color: var(--primary);
+  color: #6ea8fe;
+}
+
+.bottom-nav-tab.is-active::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -48%);
+  width: 62px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(96, 165, 250, 0.34) 0%,
+    rgba(124, 92, 255, 0.14) 48%,
+    transparent 74%
+  );
+  pointer-events: none;
+  z-index: 0;
 }
 
 .bottom-nav-tab.is-active .tab-icon-wrapper {
   transform: translateY(-1px);
+  filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.65));
 }
 
 .bottom-nav-tab.is-active .tab-label {
   font-weight: 600;
-  color: var(--primary);
-}
-
-.tab-active-dot {
-  position: absolute;
-  bottom: -4px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--primary);
-  box-shadow: 0 0 6px var(--primary);
+  color: #8ab4ff;
 }
 
 /* Admin Tab Special Accent */
 .bottom-nav-tab.is-admin.is-active {
-  color: #7950F2;
+  color: #a875ff;
 }
 
-.bottom-nav-tab.is-admin.is-active .tab-active-dot {
-  background: #7950F2;
-  box-shadow: 0 0 6px #7950F2;
+.bottom-nav-tab.is-admin.is-active::before {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(168, 117, 255, 0.36) 0%,
+    rgba(121, 80, 242, 0.14) 48%,
+    transparent 74%
+  );
+}
+
+.bottom-nav-tab.is-admin.is-active .tab-label {
+  color: #c4a4ff;
 }
 </style>

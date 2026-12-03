@@ -69,17 +69,13 @@ const handleOpenSaveModal = () => {
 
 <template>
   <div class="container-fluid px-2 px-sm-3 px-lg-4 py-2 py-md-3 py-lg-4" style="max-width: 1480px;">
-    <!-- Mobile Mini Header (< 768px): Gọn gàng, hiện đại như ứng dụng Native -->
+    <!-- Mobile Mini Header (< 768px): Gọn gàng, hiện đại giống ảnh tham chiếu -->
     <div class="d-md-none mb-2.5 px-1 d-flex align-items-center justify-content-between">
       <div class="d-flex align-items-center gap-2">
-        <div class="logo-box" style="width: 28px; height: 28px; border-radius: 8px;">
-          <i class="bi bi-soundwave text-white" style="font-size: 14px;"></i>
-        </div>
-        <div>
-          <div class="d-flex align-items-center gap-1.5">
-            <span class="fw-bold text-main" style="font-size: 14.5px;">Studio AI</span>
-            <span class="badge-tag" style="font-size: 10px; padding: 1px 6px;">Tối đa 50k ký tự</span>
-          </div>
+        <i class="bi bi-stars studio-mini-sparkle"></i>
+        <div class="d-flex align-items-baseline gap-2">
+          <span class="fw-bold text-main" style="font-size: 14.5px; letter-spacing: -0.01em;">Studio AI</span>
+          <span class="text-muted" style="font-size: 11px;">Tối đa 50k ký tự</span>
         </div>
       </div>
       <button
@@ -87,7 +83,7 @@ const handleOpenSaveModal = () => {
         class="btn-save-mini"
         @click="handleOpenSaveModal"
       >
-        <i class="bi bi-bookmark-plus me-1"></i>
+        <i class="bi bi-bookmark me-1"></i>
         <span>Lưu nháp</span>
       </button>
     </div>
@@ -226,16 +222,22 @@ const handleOpenSaveModal = () => {
   flex-shrink: 0;
 }
 
+.studio-mini-sparkle {
+  font-size: 14px;
+  color: #8ab4ff;
+  filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.55));
+}
+
 .btn-save-mini {
   display: inline-flex;
   align-items: center;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
+  padding: 5px 11px;
+  border-radius: 10px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-soft);
   color: var(--text-primary);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 550;
   cursor: pointer;
   transition: all 0.15s ease;
 }

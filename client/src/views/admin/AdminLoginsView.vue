@@ -3,6 +3,7 @@ import { ref, onMounted, onUnmounted, watch } from 'vue';
 import { adminGetLoginEvents } from '../../services/api.js';
 import { useNotificationStore } from '../../stores/notificationStore.js';
 import { useAuthStore } from '../../stores/authStore.js';
+import PaginationBar from '../../components/PaginationBar.vue';
 
 const notification = useNotificationStore();
 const authStore = useAuthStore();
@@ -257,22 +258,12 @@ const formatDate = (dateString) => {
           Trang <strong>{{ pagination.page }}</strong> / <strong>{{ pagination.totalPages }}</strong>
           (Tổng số <strong>{{ pagination.total }}</strong> sự kiện)
         </span>
-        <div class="btn-group btn-group-sm">
-          <button
-            class="btn btn-outline-secondary"
-            :disabled="pagination.page <= 1 || isLoading"
-            @click="loadEvents(pagination.page - 1)"
-          >
-            <i class="bi bi-chevron-left me-1"></i> Trang trước
-          </button>
-          <button
-            class="btn btn-outline-secondary"
-            :disabled="pagination.page >= pagination.totalPages || isLoading"
-            @click="loadEvents(pagination.page + 1)"
-          >
-            Trang tiếp <i class="bi bi-chevron-right ms-1"></i>
-          </button>
-        </div>
+        <PaginationBar
+          :current-page="pagination.page"
+          :total-pages="pagination.totalPages"
+          :disabled="isLoading"
+          @change="loadEvents"
+        />
       </div>
     </div>
   </div>

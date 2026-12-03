@@ -286,19 +286,25 @@ const handleLogout = async () => {
   border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow-xs);
   z-index: 1040;
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+[data-bs-theme="dark"] .ui8-header {
+  background: rgba(20, 23, 38, 0.92);
+  border-bottom-color: rgba(255, 255, 255, 0.07);
 }
 
 .logo-box {
   width: 34px;
   height: 34px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--violet) 100%);
+  border-radius: 10px;
+  background: linear-gradient(135deg, #b884ff 0%, #6b7cff 55%, #56ccf2 100%);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 16px;
-  box-shadow: 0 2px 8px rgba(120, 150, 255, 0.3);
+  box-shadow: 0 2px 12px rgba(139, 92, 246, 0.42);
 }
 
 .logo-title {
@@ -364,9 +370,9 @@ const handleLogout = async () => {
 .theme-toggle-btn {
   width: 36px;
   height: 36px;
-  border-radius: var(--radius-sm);
+  border-radius: 10px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-soft);
   color: var(--text-secondary);
   display: flex;
   align-items: center;
@@ -417,10 +423,11 @@ const handleLogout = async () => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 15px;
-  border-radius: var(--radius-md);
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 10px;
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-soft);
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;

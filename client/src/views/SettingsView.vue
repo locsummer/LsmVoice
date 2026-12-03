@@ -203,9 +203,9 @@ const handleClearCache = async () => {
 </script>
 
 <template>
-  <div class="container-fluid px-3 px-lg-4 py-4" style="max-width: 960px;">
+  <div class="container-fluid px-2 px-sm-3 px-lg-4 py-3 py-lg-4" style="max-width: 960px;">
     <!-- Tiêu đề trang -->
-    <div class="panel-white p-4 mb-4">
+    <div class="panel-white p-3 p-md-4 mb-3">
       <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
         <div>
           <h1 class="page-title mb-1">Cài đặt & Tài khoản</h1>
@@ -222,10 +222,10 @@ const handleClearCache = async () => {
     </div>
 
     <!-- Mục 1: Thông tin tài khoản -->
-    <div class="panel-white p-4 mb-4">
-      <div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="panel-white p-3 p-md-4 mb-3">
+      <div class="d-flex align-items-center justify-content-between mb-2.5">
         <div class="d-flex align-items-center gap-2">
-          <span class="badge-primary-pill"><i class="bi bi-person"></i></span>
+          <span class="settings-icon-circle icon-profile"><i class="bi bi-person"></i></span>
           <h2 class="section-title mb-0">Hồ sơ người dùng</h2>
         </div>
         <div v-if="authStore.isAuthenticated" class="d-flex align-items-center gap-2">
@@ -340,11 +340,11 @@ const handleClearCache = async () => {
         </div>
       </div>
 
-      <div v-else class="p-4 rounded-3 text-center" style="background: var(--surface-soft); border: 1px solid var(--border);">
-        <p class="text-secondary small mb-3">
+      <div v-else class="pt-1 text-center">
+        <p class="text-secondary small text-start mb-3" style="line-height: 1.55;">
           Bạn đang sử dụng hệ thống ở chế độ Khách. Đăng nhập để đồng bộ thư viện và lịch sử nghe trên đám mây.
         </p>
-        <button class="btn-primary-action mx-auto" @click="emit('open-auth')">
+        <button class="btn-primary-action mx-auto px-4" @click="emit('open-auth')">
           Đăng nhập hoặc Đăng ký
         </button>
       </div>
@@ -513,16 +513,16 @@ const handleClearCache = async () => {
     </div>
 
     <!-- Mục 4: Cài đặt giao diện & phát -->
-    <div class="panel-white p-4 mb-4">
+    <div class="panel-white p-3 p-md-4 mb-3">
       <div class="d-flex align-items-center gap-2 mb-3">
-        <span class="badge-violet-pill"><i class="bi bi-palette"></i></span>
+        <span class="settings-icon-circle icon-theme"><i class="bi bi-gear"></i></span>
         <h2 class="section-title mb-0">Giao diện & Trải nghiệm</h2>
       </div>
 
-      <div class="d-flex justify-content-between align-items-center py-3 hairline-border-bottom">
+      <div class="d-flex justify-content-between align-items-center py-2.5 hairline-border-bottom">
         <div>
-          <div class="fw-semibold text-main">Chế độ tối (Dark Mode)</div>
-          <div class="small text-muted">Tối ưu cho mắt khi làm việc và đọc truyện ban đêm</div>
+          <div class="fw-semibold text-main" style="font-size: 14px;">Chế độ tối</div>
+          <div class="small text-muted d-none d-sm-block">Tối ưu cho mắt khi làm việc và đọc truyện ban đêm</div>
         </div>
         <div class="form-check form-switch m-0">
           <input
@@ -535,36 +535,36 @@ const handleClearCache = async () => {
         </div>
       </div>
 
-      <div class="d-flex justify-content-between align-items-center py-3 hairline-border-bottom">
-        <div>
-          <div class="fw-semibold text-main">Giọng đọc mặc định</div>
-          <div class="small text-muted">Giọng được tự động chọn khi khởi động phòng thu</div>
+      <div class="d-flex justify-content-between align-items-center gap-2 py-2.5 hairline-border-bottom">
+        <div class="flex-shrink-0">
+          <div class="fw-semibold text-main text-nowrap" style="font-size: 14px;">Giọng đọc mặc định</div>
+          <div class="small text-muted d-none d-sm-block">Giọng được tự động chọn khi khởi động phòng thu</div>
         </div>
-        <select v-model="ttsStore.selectedVoiceId" class="form-select form-select-sm" style="max-width: 220px;">
+        <select v-model="ttsStore.selectedVoiceId" class="form-select form-select-sm settings-voice-select">
           <option v-for="v in ttsStore.voices" :key="v.id" :value="v.id">
             {{ v.name }} ({{ v.gender === 'female' ? 'Nữ' : 'Nam' }})
           </option>
         </select>
       </div>
 
-      <div class="d-flex justify-content-between align-items-center py-3">
+      <div class="d-flex justify-content-between align-items-center gap-2 pt-3 pb-1">
         <div>
-          <div class="fw-semibold text-danger">Xóa bộ nhớ đệm (Cache)</div>
-          <div class="small text-muted">Xóa toàn bộ bản nháp và dữ liệu tạm thời trên trình duyệt này</div>
+          <div class="fw-semibold text-danger" style="font-size: 14px;">Xóa bộ nhớ đệm</div>
+          <div class="small text-muted" style="font-size: 12px; line-height: 1.4;">Xóa toàn bộ bản nháp và dữ liệu tạm thời trên trình duyệt</div>
         </div>
-        <button class="btn-secondary-action text-danger" style="height: 38px; padding: 0 16px;" @click="handleClearCache">
+        <button class="btn-danger-action flex-shrink-0" style="height: 36px; padding: 0 13px; font-size: 12.5px;" @click="handleClearCache">
           Xóa bộ nhớ đệm
         </button>
       </div>
     </div>
 
     <!-- Mục 5: Thông tin phần mềm -->
-    <div class="panel-white p-4">
-      <h2 class="section-title mb-2" style="font-size: 16px;">Thông tin phần mềm</h2>
-      <p class="small text-secondary mb-1">
+    <div class="panel-white p-3 p-md-4">
+      <h2 class="section-title mb-2" style="font-size: 15.5px;">Thông tin phần mềm</h2>
+      <p class="small text-secondary mb-1.5" style="font-size: 12.5px;">
         LsmVoice v1.0.0 Pro • Nền tảng tổng hợp giọng nói tiếng Việt cao cấp & Quản trị tài khoản đa tầng.
       </p>
-      <p class="small text-muted mb-0">
+      <p class="small text-muted mb-0" style="font-size: 12px;">
         Kiến trúc: Vue 3 Composition API, Node.js, Express, SQLite, Microsoft Edge Neural TTS, Azure Speech, FPT.AI và Viettel AI.
       </p>
     </div>
@@ -574,5 +574,35 @@ const handleClearCache = async () => {
 <style scoped>
 .letter-spacing-2 {
   letter-spacing: 0.25rem;
+}
+
+.settings-icon-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.icon-profile {
+  background: rgba(139, 92, 246, 0.18);
+  color: #a78bfa;
+  border: 1px solid rgba(139, 92, 246, 0.32);
+}
+
+.icon-theme {
+  background: rgba(99, 130, 255, 0.18);
+  color: #818cf8;
+  border: 1px solid rgba(99, 130, 255, 0.32);
+}
+
+.settings-voice-select {
+  max-width: 172px;
+  min-width: 136px;
+  border-radius: 10px !important;
+  font-size: 13px !important;
 }
 </style>

@@ -25,7 +25,9 @@ const setMobileFilter = (filterKey) => {
 
 const getInitials = (name) => {
   if (!name) return 'AI';
-  const parts = name.trim().split(/\s+/);
+  const cleanName = name.replace(/\s*\(.*?\)\s*/g, ' ').trim();
+  const parts = cleanName.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'AI';
   if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 };
@@ -190,7 +192,7 @@ const handlePreview = async (voice, event) => {
             @click="handleSelectVoice(voice.id)"
           >
             <div class="d-flex align-items-center justify-content-between gap-2">
-              <div class="d-flex align-items-center gap-2.5 overflow-hidden">
+              <div class="d-flex align-items-center gap-3 overflow-hidden">
                 <!-- Avatar chất giọng thông minh -->
                 <div
                   class="voice-avatar flex-shrink-0"
@@ -333,15 +335,15 @@ const handlePreview = async (voice, event) => {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  padding: 6px 13px;
+  padding: 5px 13px;
   border-radius: var(--radius-pill);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 1px solid transparent;
+  background: transparent;
   color: var(--text-secondary);
   font-size: 12.5px;
   font-weight: 550;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.18s ease;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
 }
@@ -351,10 +353,10 @@ const handlePreview = async (voice, event) => {
 }
 
 .filter-chip.active {
-  background: var(--primary);
-  border-color: var(--primary);
+  background: linear-gradient(135deg, #5575f7 0%, #7684ff 100%);
+  border-color: transparent;
   color: #FFFFFF;
-  box-shadow: 0 2px 8px var(--primary-soft);
+  box-shadow: 0 2px 12px rgba(92, 124, 250, 0.42);
   font-weight: 600;
 }
 
@@ -413,10 +415,10 @@ const handlePreview = async (voice, event) => {
 }
 
 .voice-card {
-  background: var(--surface);
+  background: var(--surface-input);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 14px 16px;
+  border-radius: 14px;
+  padding: 13px 14px;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -428,42 +430,43 @@ const handlePreview = async (voice, event) => {
 }
 
 .voice-card.selected {
-  background: var(--primary-soft);
-  border-color: var(--primary);
-  box-shadow: 0 4px 14px var(--primary-soft);
+  background: linear-gradient(135deg, rgba(85, 117, 247, 0.16) 0%, rgba(124, 58, 237, 0.1) 100%);
+  border-color: rgba(99, 130, 255, 0.72);
+  box-shadow: 0 0 18px rgba(99, 130, 255, 0.18);
 }
 
 .voice-name {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 650;
   color: var(--text-primary);
 }
 
 .voice-card.selected .voice-name {
-  color: var(--primary);
+  color: #7ea0ff;
 }
 
 .voice-desc {
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--text-secondary);
   line-height: 1.4;
   max-width: 260px;
 }
 
 .check-placeholder {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
 }
 
 .btn-preview-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   padding: 5px 12px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-soft);
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 550;
@@ -472,7 +475,7 @@ const handlePreview = async (voice, event) => {
 }
 
 .btn-preview-pill:hover:not(:disabled) {
-  background: var(--surface-soft);
+  background: var(--surface-hover);
   color: var(--primary);
   border-color: var(--primary-border);
 }
@@ -492,12 +495,19 @@ const handlePreview = async (voice, event) => {
   }
 
   .voice-desc {
-    max-width: 170px !important;
-    font-size: 12px !important;
+    max-width: 165px !important;
+    font-size: 11.5px !important;
   }
 
   .voice-card {
     padding: 10px 12px !important;
+  }
+
+  .btn-preview-pill {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
   }
 }
 </style>

@@ -127,18 +127,6 @@ const handleFileSelected = async (e) => {
   }
 };
 
-const loadSampleText = () => {
-  const sample = `TẬP 1: NGƯỜI LUÔN CẦN ĐƯỢC CÔNG NHẬN
-
-Năm tôi mười sáu tuổi, tôi từng nghĩ chỉ cần bản thân đủ giỏi, đủ nhiệt tình và đủ hữu ích thì sẽ chẳng ai có lý do để rời bỏ mình. Tôi luôn cố gắng làm vừa lòng mọi người xung quanh, nhận lấy mọi trách nhiệm và mỉm cười ngay cả khi bản thân cảm thấy kiệt sức.
-
-Nhưng năm tháng trôi qua dạy cho tôi hiểu rằng: Sự công nhận quý giá nhất không đến từ ánh nhìn của người khác, mà bắt đầu từ khoảnh khắc bạn biết lắng nghe và trân trọng chính tiếng nói nội tâm của mình. Khi bạn bình thản bước đi trên con đường của riêng mình, thế giới tự khắc sẽ tìm thấy bạn.`;
-
-  ttsStore.title = 'Người Luôn Cần Được Công Nhận';
-  ttsStore.setText(sample);
-  emit('notify', { type: 'info', message: 'Đã tải nội dung văn bản mẫu.' });
-};
-
 const handleApplyTools = (newText) => {
   ttsStore.setText(newText);
   showToolsModal.value = false;
@@ -214,16 +202,6 @@ const handleReadSelectedOnly = () => {
         <button
           type="button"
           class="toolbar-btn"
-          @click="loadSampleText"
-          title="Văn bản mẫu"
-        >
-          <i class="bi bi-file-earmark-text"></i>
-          <span>Văn bản mẫu</span>
-        </button>
-
-        <button
-          type="button"
-          class="toolbar-btn"
           @click="showToolsModal = true"
           title="Công cụ xử lý chữ"
         >
@@ -246,7 +224,7 @@ const handleReadSelectedOnly = () => {
 
         <button
           type="button"
-          class="toolbar-btn text-danger"
+          class="toolbar-btn toolbar-btn-danger"
           :disabled="!ttsStore.text"
           @click="handleClear"
           title="Xóa nội dung"
@@ -309,7 +287,7 @@ const handleReadSelectedOnly = () => {
 
         <button
           type="button"
-          class="btn-primary-action"
+          class="btn-cta-gradient"
           :disabled="ttsStore.isSynthesizing || !ttsStore.text"
           @click="emit('start-synthesis')"
         >
@@ -439,6 +417,16 @@ const handleReadSelectedOnly = () => {
   display: none;
 }
 
+.toolbar-btn-danger {
+  color: var(--danger) !important;
+  background: rgba(251, 113, 133, 0.1) !important;
+  border: 1px solid rgba(251, 113, 133, 0.22) !important;
+}
+
+.toolbar-btn-danger:disabled {
+  opacity: 0.65;
+}
+
 @media (max-width: 768px) {
   .studio-text-panel {
     min-height: auto !important;
@@ -446,26 +434,28 @@ const handleReadSelectedOnly = () => {
   }
 
   .title-input {
-    font-size: 1.05rem !important;
+    font-size: 1rem !important;
   }
 
   .toolbar-container {
-    padding: 4px 6px !important;
+    padding: 4px !important;
+    background: transparent !important;
+    border: none !important;
   }
 
   .toolbar-btn {
-    padding: 6px 11px !important;
+    padding: 6px 10px !important;
     font-size: 12px !important;
-    border-radius: var(--radius-pill) !important;
-    background: var(--surface) !important;
+    border-radius: 8px !important;
+    background: var(--surface-soft) !important;
     border: 1px solid var(--border) !important;
     white-space: nowrap;
   }
 
   .ui8-textarea {
-    min-height: 165px !important;
+    min-height: 150px !important;
     padding: 12px 14px !important;
-    font-size: 15px !important;
+    font-size: 14.5px !important;
     line-height: 1.6;
   }
 }
@@ -488,10 +478,9 @@ const handleReadSelectedOnly = () => {
     border-radius: 12px !important;
   }
 
-  .btn-primary-action {
-    flex: 2 1 0 !important;
-    font-weight: 650 !important;
-    box-shadow: 0 4px 14px rgba(92, 124, 250, 0.35) !important;
+  .studio-bottom-btn-group .btn-cta-gradient {
+    flex: 1.85 1 0 !important;
+    font-weight: 700 !important;
   }
 }
 </style>

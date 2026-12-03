@@ -531,42 +531,42 @@ const handleFileRestore = async (event) => {
     <!-- Hàng 3: Phím tắt & Tài nguyên -->
     <div class="row g-3">
       <div class="col-md-4">
-        <div class="panel-white p-3.5">
+        <div class="panel-white resource-stat-card">
           <div class="d-flex align-items-center gap-3">
-            <div class="kpi-icon-box bg-violet-soft text-violet fs-4">
+            <div class="resource-icon-box bg-violet-soft text-violet">
               <i class="bi bi-soundwave"></i>
             </div>
             <div>
-              <div class="kpi-label mb-0.5">Tác vụ chuyển đổi audio</div>
-              <div class="fs-5 fw-bold text-main">{{ summary.totalAudioJobs }} tác vụ</div>
+              <div class="kpi-label mb-1">Tác vụ chuyển đổi audio</div>
+              <div class="fs-5 fw-bold text-main lh-sm">{{ summary.totalAudioJobs }} tác vụ</div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="col-md-4">
-        <div class="panel-white p-3.5">
+        <div class="panel-white resource-stat-card">
           <div class="d-flex align-items-center gap-3">
-            <div class="kpi-icon-box bg-primary-soft text-primary fs-4">
+            <div class="resource-icon-box bg-primary-soft text-primary">
               <i class="bi bi-collection"></i>
             </div>
             <div>
-              <div class="kpi-label mb-0.5">Tác phẩm lưu trữ</div>
-              <div class="fs-5 fw-bold text-main">{{ summary.totalLibraryItems }} tác phẩm</div>
+              <div class="kpi-label mb-1">Tác phẩm lưu trữ</div>
+              <div class="fs-5 fw-bold text-main lh-sm">{{ summary.totalLibraryItems }} tác phẩm</div>
             </div>
           </div>
         </div>
       </div>
 
       <div class="col-md-4">
-        <div class="panel-white p-3.5">
+        <div class="panel-white resource-stat-card">
           <div class="d-flex align-items-center gap-3">
-            <div class="kpi-icon-box" :class="summary.lockedUsers > 0 ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'" style="font-size: 20px;">
+            <div class="resource-icon-box" :class="summary.lockedUsers > 0 ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success'">
               <i class="bi" :class="summary.lockedUsers > 0 ? 'bi-shield-exclamation' : 'bi-shield-check'"></i>
             </div>
             <div>
-              <div class="kpi-label mb-0.5">Tài khoản bị khóa</div>
-              <div class="fs-5 fw-bold" :class="summary.lockedUsers > 0 ? 'text-danger' : 'text-main'">
+              <div class="kpi-label mb-1">Tài khoản bị khóa</div>
+              <div class="fs-5 fw-bold lh-sm" :class="summary.lockedUsers > 0 ? 'text-danger' : 'text-main'">
                 {{ summary.lockedUsers }} tài khoản
               </div>
             </div>
@@ -710,6 +710,27 @@ const handleFileRestore = async (event) => {
   align-items: center;
   justify-content: center;
   font-size: 17px;
+  flex-shrink: 0;
+}
+
+.resource-stat-card {
+  padding: 18px 20px;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.resource-stat-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-focus);
+}
+
+.resource-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
   flex-shrink: 0;
 }
 
