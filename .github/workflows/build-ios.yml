@@ -8,7 +8,7 @@ on:
 jobs:
   build-ios:
     name: Build iOS Package
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -18,7 +18,7 @@ jobs:
           echo "=== Scanning Available Xcode Installations ==="
           ls -d /Applications/Xcode* || true
           FOUND_XCODE=""
-          for ver in 16.2 16.1 16.0 16; do
+          for ver in 16.4 16.3 16.2 16.1 16.0 16; do
             if [ -d "/Applications/Xcode_${ver}.app" ]; then
               FOUND_XCODE="/Applications/Xcode_${ver}.app"
               break
